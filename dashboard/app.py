@@ -37,125 +37,67 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Resolve the active Streamlit theme, including the System setting.
-try:
-    ACTIVE_THEME = str(st.context.theme).lower()
-except Exception:
-    try:
-        ACTIVE_THEME = str(st.get_option("theme.base") or "light").lower()
-    except Exception:
-        ACTIVE_THEME = "light"
-IS_DARK = ACTIVE_THEME == "dark"
-
-# Theme-aware semantic colours.
-if IS_DARK:
-    NAVY, BLUE, TEAL, AMBER, RED, MUTED = (
-        "#E8EEF5", "#78A9D4", "#56B8AA", "#E7B85B", "#E27A82", "#AAB6C5"
-    )
-    RISK_COLORS = {"Low Risk": TEAL, "Medium Risk": AMBER, "High Risk": RED}
-    ENGAGEMENT_COLORS = {
-        "Low Engagement": RED, "Moderate Engagement": AMBER,
-        "Good Engagement": BLUE, "High Engagement": TEAL,
-    }
-    PLOT_TEMPLATE, PLOT_FONT, PLOT_GRID = "plotly_dark", "#E8EEF5", "#344252"
-else:
-    NAVY, BLUE, TEAL, AMBER, RED, MUTED = (
-        "#14283F", "#3977A8", "#218C83", "#D99A2B", "#C65B62", "#718096"
-    )
-    RISK_COLORS = {"Low Risk": TEAL, "Medium Risk": AMBER, "High Risk": RED}
-    ENGAGEMENT_COLORS = {
-        "Low Engagement": RED, "Moderate Engagement": AMBER,
-        "Good Engagement": BLUE, "High Engagement": TEAL,
-    }
-    PLOT_TEMPLATE, PLOT_FONT, PLOT_GRID = "plotly_white", "#14283F", "#EDF1F5"
-
-CSS_TEXT = "var(--text-color)"
-CSS_BG = "var(--background-color)"
-CSS_PANEL = "var(--secondary-background-color)"
-CSS_BORDER = "var(--border-color, rgba(128, 128, 128, .22))"
+NAVY = "#14283F"
+BLUE = "#3977A8"
+TEAL = "#218C83"
+AMBER = "#D99A2B"
+RED = "#C65B62"
+MUTED = "#718096"
+PALE = "#F3F6FA"
+RISK_COLORS = {"Low Risk": TEAL, "Medium Risk": AMBER, "High Risk": RED}
+ENGAGEMENT_COLORS = {
+    "Low Engagement": RED,
+    "Moderate Engagement": AMBER,
+    "Good Engagement": BLUE,
+    "High Engagement": TEAL,
+}
+PLOT_TEMPLATE = "plotly_white"
 
 st.markdown(
     f"""
     <style>
       @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
       html, body, [class*="css"] {{ font-family: 'DM Sans', sans-serif; }}
-
-      /* Respect Light, Dark and resolved System theme colours. */
-      .stApp, [data-testid="stAppViewContainer"], [data-testid="stAppViewContainer"] .main {{
-        background: {CSS_BG} !important;
-        color: {CSS_TEXT} !important;
-      }}
-      [data-testid="stHeader"] {{ background: {CSS_BG} !important; }}
-      [data-testid="stAppViewContainer"] .stMarkdown,
-      [data-testid="stAppViewContainer"] .stMarkdown p,
-      [data-testid="stAppViewContainer"] .stMarkdown li,
-      [data-testid="stAppViewContainer"] label,
-      [data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] {{
-        color: {CSS_TEXT};
-      }}
-
-      /* Keep the navigation sidebar consistently dark in every theme. */
-      [data-testid="stSidebar"] {{
-        background: #14283F !important;
-        border-right: 1px solid rgba(255,255,255,.08);
-      }}
+      .stApp {{ background: #F5F7FA; }}
+      [data-testid="stHeader"] {{ background: rgba(245,247,250,0.92); }}
+      [data-testid="stSidebar"] {{ background: #14283F; }}
       [data-testid="stSidebar"] * {{ color: #E8EEF5 !important; }}
-      [data-testid="stSidebar"] [data-baseweb="select"] *,
-      [data-testid="stSidebar"] input,
-      [data-testid="stSidebar"] [data-baseweb="tag"] * {{
-        color: #14283F !important;
-      }}
-      [data-testid="stSidebar"] [data-baseweb="select"] svg {{
-        fill: #14283F !important;
-      }}
-
-      .brand-kicker {{ color: {BLUE}; text-transform: uppercase; letter-spacing: .14em;
+      [data-testid="stSidebar"] [data-baseweb="select"] * {{ color: #14283F !important; }}
+      .brand-kicker {{ color: #3977A8; text-transform: uppercase; letter-spacing: .14em;
         font-size: .72rem; font-weight: 700; margin-bottom: .35rem; }}
-      .hero-title {{ color: {CSS_TEXT}; font-size: 2rem; font-weight: 700;
+      .hero-title {{ color: #14283F; font-size: 2rem; font-weight: 700;
         letter-spacing: -.035em; line-height: 1.15; margin: 0; }}
-      .hero-subtitle {{ color: {MUTED}; font-size: .96rem; margin-top: .45rem; }}
-      .section-title {{ color: {CSS_TEXT}; font-size: 1.12rem; font-weight: 700;
+      .hero-subtitle {{ color: #718096; font-size: .96rem; margin-top: .45rem; }}
+      .section-title {{ color: #14283F; font-size: 1.12rem; font-weight: 700;
         margin: .25rem 0 .2rem 0; }}
-      .section-note {{ color: {MUTED}; font-size: .82rem; margin-bottom: .8rem; }}
-
-      .metric-card, .insight-card {{
-        background: {CSS_PANEL}; color: {CSS_TEXT};
-        border: 1px solid {CSS_BORDER}; border-radius: 13px;
-        box-shadow: 0 2px 8px rgba(0,0,0,.06);
-      }}
-      .metric-card {{ padding: 16px 18px; min-height: 112px; }}
-      .metric-label {{ color: {MUTED}; font-size: .78rem; font-weight: 600; }}
-      .metric-value {{ color: {CSS_TEXT}; font-size: 1.72rem; font-weight: 700;
+      .section-note {{ color: #718096; font-size: .82rem; margin-bottom: .8rem; }}
+      .metric-card {{ background: white; border: 1px solid #E5EAF0; border-radius: 13px;
+        padding: 16px 18px; min-height: 112px; box-shadow: 0 2px 8px rgba(20,40,63,.035); }}
+      .metric-label {{ color: #718096; font-size: .78rem; font-weight: 600; }}
+      .metric-value {{ color: #14283F; font-size: 1.72rem; font-weight: 700;
         margin-top: 7px; line-height: 1.1; }}
-      .metric-foot {{ color: {MUTED}; font-size: .72rem; margin-top: 7px; }}
-      .insight-card {{ padding: 15px 17px; margin-bottom: 10px; }}
-      .insight-title {{ color: {CSS_TEXT}; font-weight: 700; font-size: .93rem; }}
-      .insight-body {{ color: {MUTED}; font-size: .84rem; margin-top: 5px; }}
+      .metric-foot {{ color: #8A96A6; font-size: .72rem; margin-top: 7px; }}
+      .insight-card {{ background: white; border: 1px solid #E5EAF0; border-radius: 12px;
+        padding: 15px 17px; margin-bottom: 10px; }}
+      .insight-title {{ color: #14283F; font-weight: 700; font-size: .93rem; }}
+      .insight-body {{ color: #5D6B7C; font-size: .84rem; margin-top: 5px; }}
       .priority-pill {{ display:inline-block; padding:3px 8px; border-radius:20px;
         font-size:.68rem; font-weight:700; margin-right:6px; }}
-      .high {{ background: {'#512D35' if IS_DARK else '#FBEAEC'}; color: {'#FFB8BE' if IS_DARK else '#A63E48'}; }}
-      .medium {{ background: {'#514329' if IS_DARK else '#FFF4DD'}; color: {'#F5D38C' if IS_DARK else '#91620B'}; }}
-      .low {{ background: {'#244B48' if IS_DARK else '#E5F4F1'}; color: {'#9CE0D5' if IS_DARK else '#176D65'}; }}
-      .footnote {{ color: {MUTED}; font-size:.75rem; }}
-
-      div[data-testid="stMetric"] {{
-        background: {CSS_PANEL}; color: {CSS_TEXT};
-        border: 1px solid {CSS_BORDER}; border-radius:12px; padding:13px 15px;
-      }}
-      div[data-testid="stMetricLabel"] p,
-      div[data-testid="stMetricValue"] {{ color: {CSS_TEXT} !important; }}
-      button[data-baseweb="tab"] {{ color: {CSS_TEXT} !important; }}
-      button[data-baseweb="tab"][aria-selected="true"] {{ color: {RED} !important; }}
-      [data-testid="stDataFrame"], [data-testid="stTable"] {{
-        border: 1px solid {CSS_BORDER}; border-radius: 10px; overflow: hidden;
-      }}
-      [data-testid="stExpander"] {{ border-color: {CSS_BORDER}; }}
+      .high {{ background:#FBEAEC; color:#A63E48; }}
+      .medium {{ background:#FFF4DD; color:#91620B; }}
+      .low {{ background:#E5F4F1; color:#176D65; }}
+      .footnote {{ color:#7A8796; font-size:.75rem; }}
+      div[data-testid="stMetric"] {{ background:white; border:1px solid #E5EAF0;
+        border-radius:12px; padding:13px 15px; }}
+      div[data-testid="stMetricLabel"] p {{ color:#718096; font-size:.78rem; }}
+      div[data-testid="stMetricValue"] {{ color:#14283F; }}
       .block-container {{ padding-top: 1.7rem; padding-bottom: 2.5rem; }}
-      hr {{ border-color: {CSS_BORDER}; }}
+      hr {{ border-color: #E5EAF0; }}
     </style>
     """,
     unsafe_allow_html=True,
 )
+
 
 # ---------------------------------------------------------------------------
 # Data loading and reusable calculations
@@ -257,7 +199,7 @@ def chart_layout(fig, height=360):
         template=PLOT_TEMPLATE,
         height=height,
         margin=dict(l=12, r=12, t=48, b=12),
-        font=dict(family="DM Sans, Arial", color=PLOT_FONT, size=12),
+        font=dict(family="DM Sans, Arial", color=NAVY, size=12),
         title=dict(font=dict(size=15, color=NAVY), x=0.02, xanchor="left"),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
@@ -265,8 +207,8 @@ def chart_layout(fig, height=360):
                     xanchor="right", x=1),
         hoverlabel=dict(bgcolor="white", font_size=12),
     )
-    fig.update_xaxes(showgrid=False, linecolor=PLOT_GRID, tickfont_color=PLOT_FONT, title_font_color=PLOT_FONT)
-    fig.update_yaxes(gridcolor=PLOT_GRID, zeroline=False, tickfont_color=PLOT_FONT, title_font_color=PLOT_FONT)
+    fig.update_xaxes(showgrid=False, linecolor="#E5EAF0")
+    fig.update_yaxes(gridcolor="#EDF1F5", zeroline=False)
     return fig
 
 
